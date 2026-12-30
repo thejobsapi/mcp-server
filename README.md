@@ -94,3 +94,7 @@ Prefer a hosted connection? See [MCP setup](https://thejobsapi.com/docs/mcp) for
 ## License
 
 [MIT](LICENSE) covers this server code. API access and job data are separate.
+
+## Privacy and support
+
+Read [The Jobs API privacy policy](https://thejobsapi.com/privacy). For setup help, email [contact@thejobsapi.com](mailto:contact@thejobsapi.com) or [open an issue](https://github.com/thejobsapi/mcp-server/issues). Include your client name and Node.js version. Remove credentials and private search details first.
