@@ -117,3 +117,9 @@ node smoke.js docker run --rm -i thejobsapi-mcp:local
 Use `docker` as the MCP command with arguments `["run", "--rm", "-i", "thejobsapi-mcp:local"]`. For account mode, insert `"-e", "THEJOBSAPI_KEY"` before the image name and pass the key through your client's environment.
 
 For security reports, contact [contact@thejobsapi.com](mailto:contact@thejobsapi.com) privately.
+
+## Glama
+
+[The Jobs API on Glama](https://glama.ai/mcp/servers/thejobsapi/mcp-server) lists this local server. Open the listing to check tool availability and the latest quality checks before installing.
+
+[![The Jobs API MCP server](https://glama.ai/mcp/servers/thejobsapi/mcp-server/badges/score.svg)](https://glama.ai/mcp/servers/thejobsapi/mcp-server)
