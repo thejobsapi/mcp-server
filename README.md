@@ -2,7 +2,7 @@
 
 Search job postings from an MCP client. This open source Node.js server runs locally over stdio and calls [The Jobs API](https://thejobsapi.com). Start with 500 US postings refreshed every day. No account or API key is needed for that sample.
 
-[![Add to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=thejobsapi&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22https%3A%2F%2Fgithub.com%2Fthejobsapi%2Fmcp-server%2Freleases%2Fdownload%2Fv1.0.0%2Fthejobsapi-mcp-1.0.0.tgz%22%5D%7D)
+[![Add to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=thejobsapi&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22--package%3Dhttps%3A%2F%2Fgithub.com%2Fthejobsapi%2Fmcp-server%2Freleases%2Fdownload%2Fv1.0.0%2Fthejobsapi-mcp-1.0.0.tgz%22%2C%22thejobsapi-mcp%22%5D%7D)
 
 ## Run it
 
@@ -15,7 +15,8 @@ Use Node.js 20 or later with npm. Add this entry to your MCP client's configurat
       "command": "npx",
       "args": [
         "-y",
-        "https://github.com/thejobsapi/mcp-server/releases/download/v1.0.0/thejobsapi-mcp-1.0.0.tgz"
+        "--package=https://github.com/thejobsapi/mcp-server/releases/download/v1.0.0/thejobsapi-mcp-1.0.0.tgz",
+        "thejobsapi-mcp"
       ]
     }
   }
@@ -25,7 +26,7 @@ Use Node.js 20 or later with npm. Add this entry to your MCP client's configurat
 For Claude Code, run this in your project instead of editing JSON.
 
 ```sh
-claude mcp add --transport stdio thejobsapi -- npx -y https://github.com/thejobsapi/mcp-server/releases/download/v1.0.0/thejobsapi-mcp-1.0.0.tgz
+claude mcp add --transport stdio thejobsapi -- npx -y --package=https://github.com/thejobsapi/mcp-server/releases/download/v1.0.0/thejobsapi-mcp-1.0.0.tgz thejobsapi-mcp
 ```
 
 To inspect and run the source locally, clone the repo and install the locked dependencies.
