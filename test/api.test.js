@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { run } from "../api.js";
+import { run, outputs, schemas } from "../api.js";
 
 function stub(t, data, options) {
   const calls = [];
@@ -121,4 +121,76 @@ test("missing account key fails locally", async (t) => {
     /THEJOBSAPI_KEY/,
   );
   assert.equal(calls.length, 0);
+});
+
+test("search options describe the exact supported markets and filters without a request", async (t) => {
+  const calls = stub(t, {});
+  const info = await run("list_search_options", {});
+  assert.equal(calls.length, 0);
+  assert.equal(info.countries.GB, "United Kingdom");
+  assert.ok(info.account.employment_type.includes("PER_DIEM"));
+  assert.deepEqual(info.demo.filters, [
+    "title",
+    "city",
+    "region",
+    "remote",
+    "limit",
+    "cursor",
+  ]);
+  assert.deepEqual(outputs.list_search_options.parse(info), info);
+  for (const country of Object.keys(info.countries)) {
+    assert.equal(schemas.job_stats.parse({ country }).country, country);
+  }
+});
+
+test("usage comes from the same account response and never echoes non-counter headers", async (t) => {
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const path = new URL(url).pathname;
+    const data = path.endsWith("/stats")
+      ? { country: "CA", by_province: [{ province: "ON", active_jobs: 12 }] }
+      : path.endsWith("/123")
+        ? job
+        : { jobs: [job] };
+    return Response.json(data, {
+      headers: {
+        "x-jobs-remaining": "0",
+        "x-requests-remaining": "123",
+        "x-jobs-used": "unknown",
+        "x-unrelated": "private",
+        "x-requests-limit": "1000",
+      },
+    });
+  });
+  process.env.THEJOBSAPI_KEY = "fixture";
+  for (const [tool, args] of [
+    ["job_stats", { country: "CA" }],
+    ["search_jobs", { mode: "account" }],
+    ["get_job", { id: 123 }],
+  ]) {
+    const row = await run(tool, args);
+    assert.deepEqual(outputs[tool].parse(row).usage, {
+      jobs_remaining: 0,
+      requests_remaining: 123,
+      requests_limit: 1000,
+    });
+  }
+  assert.equal((await run("search_jobs", {})).usage, undefined);
+  assert.equal(fetch.mock.callCount(), 4);
+  delete process.env.THEJOBSAPI_KEY;
+});
+
+test("unlimited plans do not present sentinel values as a real balance", async (t) => {
+  process.env.THEJOBSAPI_KEY = "fixture";
+  stub(
+    t,
+    { country: "US" },
+    {
+      headers: {
+        "x-requests-limit": "2000000000",
+        "x-requests-remaining": "1999999999",
+      },
+    },
+  );
+  assert.equal((await run("job_stats", {})).usage, undefined);
+  delete process.env.THEJOBSAPI_KEY;
 });

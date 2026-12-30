@@ -1,8 +1,8 @@
 # The Jobs API MCP server
 
-Search job postings from an MCP client. This open source Node.js server runs locally over stdio and calls [The Jobs API](https://thejobsapi.com). Start with 500 US postings refreshed every day. No account or API key is needed for that sample.
+Search job postings from an MCP client. This open source Node.js server runs locally over stdio and calls The [Jobs API](https://thejobsapi.com). Start with 500 US postings refreshed every day. No account or API key is needed for that sample.
 
-[![Add to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=thejobsapi&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22--package%3Dhttps%3A%2F%2Fgithub.com%2Fthejobsapi%2Fmcp-server%2Freleases%2Fdownload%2Fv1.0.0%2Fthejobsapi-mcp-1.0.0.tgz%22%2C%22thejobsapi-mcp%22%5D%7D)
+[![Add to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=thejobsapi&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22--package%3Dhttps%3A%2F%2Fgithub.com%2Fthejobsapi%2Fmcp-server%2Freleases%2Fdownload%2Fv1.1.0%2Fthejobsapi-mcp-1.1.0.tgz%22%2C%22thejobsapi-mcp%22%5D%7D)
 
 ## Run it
 
@@ -15,7 +15,7 @@ Use Node.js 20 or later with npm. Add this entry to your MCP client's configurat
       "command": "npx",
       "args": [
         "-y",
-        "--package=https://github.com/thejobsapi/mcp-server/releases/download/v1.0.0/thejobsapi-mcp-1.0.0.tgz",
+        "--package=https://github.com/thejobsapi/mcp-server/releases/download/v1.1.0/thejobsapi-mcp-1.1.0.tgz",
         "thejobsapi-mcp"
       ]
     }
@@ -26,7 +26,7 @@ Use Node.js 20 or later with npm. Add this entry to your MCP client's configurat
 For Claude Code, run this in your project instead of editing JSON.
 
 ```sh
-claude mcp add --transport stdio thejobsapi -- npx -y --package=https://github.com/thejobsapi/mcp-server/releases/download/v1.0.0/thejobsapi-mcp-1.0.0.tgz thejobsapi-mcp
+claude mcp add --transport stdio thejobsapi -- npx -y --package=https://github.com/thejobsapi/mcp-server/releases/download/v1.1.0/thejobsapi-mcp-1.1.0.tgz thejobsapi-mcp
 ```
 
 To inspect and run the source locally, clone the repo and install the locked dependencies.
@@ -50,14 +50,23 @@ Set the client command to `node` with the absolute path to `server.js` as its on
 
 ## Tools
 
-| Tool             | Access                                      | What it returns                                                                                     |
-| ---------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `search_jobs`    | Demo by default, account by explicit choice | One page of 1 to 25 jobs, default 5. Use the exact `next_cursor` with the same filters to continue. |
-| `suggest_cities` | Free                                        | Up to ten city names with region codes. The country index loads once per process.                   |
-| `get_job`        | Account                                     | A single numeric job ID from search, including up to 12,000 characters of plain text when supplied. |
-| `job_stats`      | Account                                     | Country statistics. These totals do not describe a filtered search.                                 |
+| Tool                  | Access                                      | What it returns                                                                                                                |
+| --------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `search_jobs`         | Demo by default, account by explicit choice | One page of 1 to 25 jobs, default 5. Use the exact `next_cursor` with the same filters to continue.                            |
+| `suggest_cities`      | Free                                        | Up to ten city names with region codes. The country index loads once per process.                                              |
+| `get_job`             | Account                                     | A single numeric job ID from search, including up to 12,000 characters of plain text when supplied.                            |
+| `list_search_options` | Free                                        | Supported country codes, filters by mode, employment types, work arrangements, seniority and first-seen windows. Runs locally. |
+| `job_stats`           | Account                                     | Country statistics. These totals do not describe a filtered search.                                                            |
 
 The `jobs_by_city` prompt supports autocomplete in clients that implement MCP completion. Select a country, then type a city prefix. In other clients ask for `suggest_cities` and pass the chosen label to `search_jobs`. Location names come from the public city indexes adapted from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+### Choosing filters and checking usage
+
+Call `list_search_options` with `{}` before trying an unfamiliar country code or filter. For example, use `GB` for the United Kingdom, `PART_TIME` for part-time work and `window: "7d"` for postings first observed in the last week.
+
+Account responses include `usage` when the API reports finite counters. Read `jobs_remaining` and `requests_remaining` before requesting another page. A missing counter means the balance is unavailable or unlimited. No extra request is made to check usage.
+
+For country statistics, call `job_stats` with `{"country":"CA"}`. Check `generated_at` and compare active records in `by_province`. The US uses `by_state` and other supported markets use `by_region`. Two sources can carry the same job, so adding source counts can overstate unique openings.
 
 ### Search examples
 
@@ -97,14 +106,14 @@ Prefer a hosted connection? See [MCP setup](https://thejobsapi.com/docs/mcp) for
 
 ## Privacy and support
 
-Read [The Jobs API privacy policy](https://thejobsapi.com/privacy). For setup help, email [contact@thejobsapi.com](mailto:contact@thejobsapi.com) or [open an issue](https://github.com/thejobsapi/mcp-server/issues). Include your client name and Node.js version. Remove credentials and private search details first.
+Read the [Jobs API](https://thejobsapi.com/privacy) privacy policy. For setup help, email [contact@thejobsapi.com](mailto:contact@thejobsapi.com) or [open an issue](https://github.com/thejobsapi/mcp-server/issues). Include your client name and Node.js version. Remove credentials and private search details first.
 
 ## Cline and Docker
 
 For Cline CLI, run the following command, then ask for two sample jobs.
 
 ```sh
-cline mcp install --yes thejobsapi -- npx -y --package=https://github.com/thejobsapi/mcp-server/releases/download/v1.0.0/thejobsapi-mcp-1.0.0.tgz thejobsapi-mcp
+cline mcp install --yes thejobsapi -- npx -y --package=https://github.com/thejobsapi/mcp-server/releases/download/v1.1.0/thejobsapi-mcp-1.1.0.tgz thejobsapi-mcp
 ```
 
 To run in a non-root container, build from the repository root. The second command exercises the container with the MCP client from the source setup above.
@@ -120,6 +129,6 @@ For security reports, contact [contact@thejobsapi.com](mailto:contact@thejobsapi
 
 ## Glama
 
-[The Jobs API on Glama](https://glama.ai/mcp/servers/thejobsapi/mcp-server) lists this local server. Open the listing to check tool availability and the latest quality checks before installing.
+The [Jobs API](https://glama.ai/mcp/servers/thejobsapi/mcp-server) listing on Glama covers this local server. Open the listing to check tool availability and the latest quality checks before installing.
 
-[![The Jobs API MCP server](https://glama.ai/mcp/servers/thejobsapi/mcp-server/badges/score.svg)](https://glama.ai/mcp/servers/thejobsapi/mcp-server)
+[![Jobs API](https://glama.ai/mcp/servers/thejobsapi/mcp-server/badges/score.svg)](https://glama.ai/mcp/servers/thejobsapi/mcp-server)

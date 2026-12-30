@@ -13,7 +13,23 @@ await client.connect(
 );
 try {
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 4);
+  assert.equal(tools.length, 5);
+  for (const tool of tools) {
+    assert.ok(tool.outputSchema, tool.name);
+    for (const [key, property] of Object.entries(tool.inputSchema.properties)) {
+      assert.ok(property.description, tool.name + "." + key);
+    }
+  }
+  const options = await client.callTool({
+    name: "list_search_options",
+    arguments: {},
+  });
+  assert.equal(options.structuredContent.countries.CA, "Canada");
+  const city = await client.callTool({
+    name: "suggest_cities",
+    arguments: { prefix: "Toron", country: "CA" },
+  });
+  assert.ok(city.structuredContent.suggestions.includes("Toronto, ON"));
   const call = async (args) => {
     const response = await client.callTool({
       name: "search_jobs",

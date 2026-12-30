@@ -1,6 +1,6 @@
 {
   "name": "thejobsapi-mcp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "license": "MIT",
   "description": "Local MCP server for The Jobs API. Search a free US sample or use your account for job searches, details and country statistics.",
