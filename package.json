@@ -1,0 +1,30 @@
+{
+  "name": "thejobsapi-mcp",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Local MCP server for The Jobs API. Search a free US sample or use your account for job searches, details and country statistics.",
+  "homepage": "https://thejobsapi.com/docs/mcp",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thejobsapi/mcp-server.git"
+  },
+  "bin": {
+    "thejobsapi-mcp": "./server.js"
+  },
+  "files": [
+    "server.js",
+    "api.js"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "zod": "4.6.7"
+  }
+}

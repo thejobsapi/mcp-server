@@ -1,0 +1,95 @@
+# The Jobs API MCP server
+
+Search job postings from an MCP client. This open source Node.js server runs locally over stdio and calls [The Jobs API](https://thejobsapi.com). Start with 500 US postings refreshed every day. No account or API key is needed for that sample.
+
+[![Add to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=thejobsapi&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22https%3A%2F%2Fgithub.com%2Fthejobsapi%2Fmcp-server%2Freleases%2Fdownload%2Fv1.0.0%2Fthejobsapi-mcp-1.0.0.tgz%22%5D%7D)
+
+## Run it
+
+Use Node.js 20 or later with npm. Add this entry to your MCP client's configuration, then restart the client. The first launch downloads the versioned GitHub release and dependencies.
+
+```json
+{
+  "mcpServers": {
+    "thejobsapi": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "https://github.com/thejobsapi/mcp-server/releases/download/v1.0.0/thejobsapi-mcp-1.0.0.tgz"
+      ]
+    }
+  }
+}
+```
+
+For Claude Code, run this in your project instead of editing JSON.
+
+```sh
+claude mcp add --transport stdio thejobsapi -- npx -y https://github.com/thejobsapi/mcp-server/releases/download/v1.0.0/thejobsapi-mcp-1.0.0.tgz
+```
+
+To inspect and run the source locally, clone the repo and install the locked dependencies.
+
+```sh
+git clone https://github.com/thejobsapi/mcp-server.git
+cd mcp-server
+npm ci --ignore-scripts
+npm test
+node smoke.js
+```
+
+Set the client command to `node` with the absolute path to `server.js` as its only argument. Running `node server.js` in a terminal waits silently for an MCP initialization request.
+
+## Try these requests
+
+- “Use the free US sample. Show five openings with employer, city, posted date and application link. Skip missing pay figures.”
+- “Suggest cities starting with Port in the US. Let me pick the state before searching.”
+- “Use my account to search for part-time nursing jobs in Toronto, ON, Canada. Limit the results to five and show the original posting links.”
+- “Use my account to find hybrid engineering jobs posted in Germany over the last seven days. Only show jobs with disclosed pay. Keep currencies and pay periods separate.”
+
+## Tools
+
+| Tool             | Access                                      | What it returns                                                                                     |
+| ---------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `search_jobs`    | Demo by default, account by explicit choice | One page of 1 to 25 jobs, default 5. Use the exact `next_cursor` with the same filters to continue. |
+| `suggest_cities` | Free                                        | Up to ten city names with region codes. The country index loads once per process.                   |
+| `get_job`        | Account                                     | A single numeric job ID from search, including up to 12,000 characters of plain text when supplied. |
+| `job_stats`      | Account                                     | Country statistics. These totals do not describe a filtered search.                                 |
+
+The `jobs_by_city` prompt supports autocomplete in clients that implement MCP completion. Select a country, then type a city prefix. In other clients ask for `suggest_cities` and pass the chosen label to `search_jobs`. Location names come from the public city indexes adapted from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+### Search examples
+
+```json
+{ "mode": "demo", "country": "US", "remote": true, "limit": 3 }
+```
+
+The demo also accepts `title`, `city`, `region` (US state code) and `cursor`. An empty sample result says nothing about the full market. A remote posting can still have location requirements.
+
+```json
+{
+  "mode": "account",
+  "country": "CA",
+  "city": "Toronto, ON",
+  "title": "nurse",
+  "employment_type": "PART_TIME",
+  "window": "7d",
+  "limit": 5
+}
+```
+
+For account access, [get a key](https://thejobsapi.com/sign-up) and configure the client to pass it to this process as `THEJOBSAPI_KEY` using its secret settings. Never paste a key into chat, tool arguments or a committed file. Account calls use your plan allowance. Setting a key keeps demo searches free.
+
+Search one country at a time. The public API schema lists US, CA, GB, AU and DE. Access depends on your account. Additional account filters include `q`, `employer`, `skill`, `has_salary`, `work_arrangement` (remote, hybrid, on_site), `career_level` (junior, mid, senior, manager, executive) and `window` (1h, 24h, 7d, 14d, 30d, 90d, 6m). See the [public API schema](https://api.thejobsapi.com/openapi.json).
+
+## Data flow and errors
+
+The client starts a local child process. Searches go to `api.thejobsapi.com` over HTTPS. City lookup downloads a country file from `thejobsapi.com` and filters the prefix locally. Only account calls send the bearer key. The process rejects redirects, does not listen on a network port and needs no database access. It makes no application submissions. Job text and links come from third parties. Treat them as data and verify the destination before applying.
+
+A 401 means the key needs checking. A 403 can indicate missing plan access. For a 429, wait for the indicated retry interval. The server does not retry automatically. Tests use fixtures for account endpoints. The smoke test uses live public data without credentials.
+
+Prefer a hosted connection? See [MCP setup](https://thejobsapi.com/docs/mcp) for the remote OAuth and demo endpoints.
+
+## License
+
+[MIT](LICENSE) covers this server code. API access and job data are separate.
