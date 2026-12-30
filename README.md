@@ -98,3 +98,22 @@ Prefer a hosted connection? See [MCP setup](https://thejobsapi.com/docs/mcp) for
 ## Privacy and support
 
 Read [The Jobs API privacy policy](https://thejobsapi.com/privacy). For setup help, email [contact@thejobsapi.com](mailto:contact@thejobsapi.com) or [open an issue](https://github.com/thejobsapi/mcp-server/issues). Include your client name and Node.js version. Remove credentials and private search details first.
+
+## Cline and Docker
+
+For Cline CLI, run the following command, then ask for two sample jobs.
+
+```sh
+cline mcp install --yes thejobsapi -- npx -y --package=https://github.com/thejobsapi/mcp-server/releases/download/v1.0.0/thejobsapi-mcp-1.0.0.tgz thejobsapi-mcp
+```
+
+To run in a non-root container, build from the repository root. The second command exercises the container with the MCP client from the source setup above.
+
+```sh
+docker build -t thejobsapi-mcp:local .
+node smoke.js docker run --rm -i thejobsapi-mcp:local
+```
+
+Use `docker` as the MCP command with arguments `["run", "--rm", "-i", "thejobsapi-mcp:local"]`. For account mode, insert `"-e", "THEJOBSAPI_KEY"` before the image name and pass the key through your client's environment.
+
+For security reports, contact [contact@thejobsapi.com](mailto:contact@thejobsapi.com) privately.
