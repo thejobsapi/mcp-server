@@ -125,6 +125,12 @@ node smoke.js docker run --rm -i thejobsapi-mcp:local
 
 Use `docker` as the MCP command with arguments `["run", "--rm", "-i", "thejobsapi-mcp:local"]`. For account mode, insert `"-e", "THEJOBSAPI_KEY"` before the image name and pass the key through your client's environment.
 
+## Troubleshooting and support
+
+If the connector starts but searches fail, try `list_search_options` first. It runs locally. Then try `search_jobs` with `{"mode":"demo","limit":1}` to check the network connection without an account key. An empty filtered search can simply mean the sample has no matches.
+
+[Report a connector bug](https://github.com/thejobsapi/mcp-server/issues/new?template=bug.yml) with your client, version and a small example. Leave out credentials and private searches.
+
 For security reports, contact [contact@thejobsapi.com](mailto:contact@thejobsapi.com) privately.
 
 ## Glama

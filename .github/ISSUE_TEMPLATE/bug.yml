@@ -1,0 +1,43 @@
+name: Report a connector bug
+description: Help reproduce a problem with installation, city suggestions or job searches.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. GitHub issues are public.
+        Replace personal details and private searches with examples. Keep keys, headers, full logs and client configuration out of the report.
+        For security issues, follow our [private reporting instructions](https://github.com/thejobsapi/mcp-server/blob/main/SECURITY.md).
+  - type: input
+    id: setup
+    attributes:
+      label: Client, connector version and installation method
+      placeholder: Claude Desktop, v1.1.0 via npx, Node 24 on macOS
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Where did it happen?
+      options:
+        - Installation or startup
+        - Local tools or city suggestions
+        - Free US demo
+        - Account mode
+        - Unsure
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: Include the tool name and the smallest example that shows the problem.
+      placeholder: Open jobs_by_city, select CA and type Toron in the city field.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened instead?
+      placeholder: I expected Toronto, ON to appear. The suggestions stayed empty.
+    validations:
+      required: true
