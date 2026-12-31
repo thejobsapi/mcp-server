@@ -41,12 +41,16 @@ node smoke.js
 
 Set the client command to `node` with the absolute path to `server.js` as its only argument. Running `node server.js` in a terminal waits silently for an MCP initialization request.
 
+## Check the published version
+
+Run `node check-published.js` after installing the locked dependencies. This checks that the JSON and Claude Code examples agree, starts the documented release with npx and exercises the free sample without a key. It checks city suggestions and two pages of results. The [published connector workflow](https://github.com/thejobsapi/mcp-server/actions/workflows/published.yml) runs the same test every Tuesday with a fresh npm cache.
+
 ## Try these requests
 
 - “Use the free US sample. Show five openings with employer, city, posted date and application link. Skip missing pay figures.”
 - “Suggest cities starting with Port in the US. Let me pick the state before searching.”
 - “Use my account to search for part-time nursing jobs in Toronto, ON, Canada. Limit the results to five and show the original posting links.”
-- “Use my account to find hybrid engineering jobs posted in Germany over the last seven days. Only show jobs with disclosed pay. Keep currencies and pay periods separate.”
+- “Use my account to find hybrid engineering jobs posted in the US over the last seven days. Only show jobs with disclosed pay. Keep currencies and pay periods separate.”
 
 ## Tools
 

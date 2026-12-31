@@ -8,7 +8,14 @@ await client.connect(
   new StdioClientTransport({
     command: command || process.execPath,
     args: command ? args : ["server.js"],
-    env: { PATH: process.env.PATH, HOME: process.env.HOME, THEJOBSAPI_KEY: "" },
+    env: {
+      PATH: process.env.PATH,
+      HOME: process.env.HOME,
+      THEJOBSAPI_KEY: "",
+      ...(command === "npx" && process.env.npm_config_cache
+        ? { npm_config_cache: process.env.npm_config_cache }
+        : {}),
+    },
   }),
 );
 try {
